@@ -147,6 +147,7 @@ textarea{resize:vertical;min-height:110px}
       <div class="field"><label for="ipk">IPK</label><input type="number" id="ipk" placeholder="Contoh: 3.50" min="0" max="4" step="0.01"></div>
       <div class="field"><label for="regPeminatan">Kelas reguler</label><select id="regPeminatan" onchange="updatePrasyarat()"><option value="">Pilih kelas reguler</option><option value="A">REG A</option><option value="B">REG B</option><option value="C">REG C</option></select></div>
       <div class="field full"><label for="khs">Link Google Drive KHS (akses publik)</label><input type="url" id="khs" placeholder="https://drive.google.com/..."></div>
+      <div class="field full"><label for="suratPernyataan">Link Google Drive Surat Pernyataan (PDF, akses publik)</label><input type="url" id="suratPernyataan" placeholder="https://drive.google.com/..." required></div>
       <div class="field"><label for="akuntansi1">Nilai Akuntansi Keuangan 1</label><select id="akuntansi1"><option value="">Pilih nilai</option><option>A+</option><option>A-</option><option>B+</option><option>B</option><option>C+</option><option>C</option></select></div>
       <div class="field"><label for="perpajakan1">Nilai Perpajakan 1</label><select id="perpajakan1"><option value="">Pilih nilai</option><option>A+</option><option>A-</option><option>B+</option><option>B</option><option>C+</option><option>C</option></select></div>
       <div class="field"><label for="auditing1">Nilai Auditing 1</label><select id="auditing1"><option value="">Pilih nilai</option><option>A+</option><option>A-</option><option>B+</option><option>B</option><option>C+</option><option>C</option></select></div>
@@ -191,7 +192,7 @@ function updatePrasyarat(){
   const reg=document.getElementById("regPeminatan").value;
   const el=document.getElementById("prasyarat");
   el.innerHTML='<option value="">Pilih peminatan</option>';
-  const options={A:["REG A - Keuangan","REG A - Pajak","REG A - Audit"],B:["REG B - Audit","REG B - Pajak"],C:["REG C - Keuangan","REG C - Audit","REG C - Pajak"]};
+  const options={A:["REG A - Keuangan","REG A - Pajak","REG A - Audit"],B:["REG B - Pajak"],C:["REG C - Keuangan","REG C - Pajak"]};
   (options[reg]||[]).forEach(value=>{const opt=document.createElement("option");opt.value=value;opt.textContent=value;el.appendChild(opt);});
 }
 function validasiPrasyarat(){
@@ -208,7 +209,7 @@ function validasiPrasyarat(){
   const tidakMemenuhi=aturan.find(item=>item.opsi.includes(prasyarat)&&nilaiTidakMemenuhi.includes(item.nilai));
   if(tidakMemenuhi){alert(tidakMemenuhi.pesan);document.getElementById("prasyarat").value="";}
 }
-const batas={"REG A - Keuangan":56,"REG A - Pajak":56,"REG A - Audit":55,"REG B - Audit":25,"REG B - Pajak":25,"REG C - Keuangan":50,"REG C - Audit":25,"REG C - Pajak":52};
+const batas={"REG A - Keuangan":56,"REG A - Pajak":56,"REG A - Audit":55,"REG B - Pajak":15,"REG C - Keuangan":25,"REG C - Pajak":25};
 async function ambilData(){
   const response=await fetch(API_URL);
   if(!response.ok)throw new Error("Server data tidak merespons.");
@@ -254,6 +255,7 @@ async function kirimData(){
     hp:document.getElementById("hp").value.trim(),
     ipk:document.getElementById("ipk").value,
     khs:document.getElementById("khs").value.trim(),
+    suratPernyataan:document.getElementById("suratPernyataan").value.trim(),
     regPeminatan:document.getElementById("regPeminatan").value,
     perpajakan1:document.getElementById("perpajakan1").value,
     akuntansi1:document.getElementById("akuntansi1").value,
@@ -273,6 +275,11 @@ async function kirimData(){
   if(!data.khs){
     alert("Link Google Drive KHS wajib diisi.");
     document.getElementById("khs").focus();
+    return;
+  }
+  if(!data.suratPernyataan){
+    alert("Link Google Drive Surat Pernyataan wajib diisi.");
+    document.getElementById("suratPernyataan").focus();
     return;
   }
 
